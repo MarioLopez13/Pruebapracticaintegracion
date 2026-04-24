@@ -1,0 +1,123 @@
+openapi: 3.0.3
+info:
+  title: API de Pre-registros SaludVital
+  version: 1.0.0
+  description: API futura para consultar y enviar pre-registros desde el Sistema de Admisiones hacia Facturacion.
+servers:
+  - url: https://api.saludvital.local/v1
+paths:
+  /pre-registros:
+    post:
+      summary: Registrar un pre-registro de paciente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreRegistroRequest'
+            example:
+              patient_id: "1001"
+              full_name: "Juan Lopez"
+              appointment_date: "2026-04-23"
+              insurance_code: "IESS"
+      responses:
+        '201':
+          description: Pre-registro recibido correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreRegistroResponse'
+        '400':
+          description: Datos invalidos
+        '409':
+          description: Pre-registro duplicado
+        '500':
+          description: Error interno del servidor
+    get:
+      summary: Consultar pre-registros por fecha
+      parameters:
+        - in: query
+          name: appointment_date
+          required: true
+          schema:
+            type: string
+            format: date
+          example: "2026-04-23"
+      responses:
+        '200':
+          description: Lista de pre-registros encontrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PreRegistroResponse'
+        '400':
+          description: Parametro de fecha invalido
+  /pre-registros/{patient_id}:
+    get:
+      summary: Consultar el pre-registro de un paciente
+      parameters:
+        - in: path
+          name: patient_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Pre-registro encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreRegistroResponse'
+        '404':
+          description: Pre-registro no encontrado
+components:
+  schemas:
+    PreRegistroRequest:
+      type: object
+      required:
+        - patient_id
+        - full_name
+        - appointment_date
+        - insurance_code
+      properties:
+        patient_id:
+          type: string
+          example: "1001"
+        full_name:
+          type: string
+          example: "Juan Lopez"
+        appointment_date:
+          type: string
+          format: date
+          example: "2026-04-23"
+        insurance_code:
+          type: string
+          enum: [IESS, PRIVADO, NINGUNO]
+          example: "IESS"
+    PreRegistroResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "PR-20260510-1001"
+        patient_id:
+          type: string
+          example: "1001"
+        full_name:
+          type: string
+          example: "Juan Lopez"
+        appointment_date:
+          type: string
+          format: date
+          example: "2026-04-23"
+        insurance_code:
+          type: string
+          example: "IESS"
+        status:
+          type: string
+          example: "RECIBIDO"
+        trace_id:
+          type: string
+          example: "trc-8f3a21"
